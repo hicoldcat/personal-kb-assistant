@@ -329,6 +329,112 @@ QA_WORKFLOW=graph
 pip install langgraph
 ```
 
+## FastAPI 接口服务规划
+
+后续可以新增 FastAPI 服务，让其他网页或前端应用通过 HTTP 接口调用当前知识库问答能力。
+
+推荐新增入口文件：
+
+```text
+api.py
+```
+
+核心思路：
+
+```text
+其他页面 / 前端应用
+  ↓ HTTP 请求
+FastAPI api.py
+  ↓
+src.qa.ask()
+  ↓
+chain 或 graph
+  ↓
+返回 answer + sources
+```
+
+计划新增依赖：
+
+```powershell
+pip install fastapi uvicorn
+```
+
+计划提供接口：
+
+| 接口 | 方法 | 作用 |
+| --- | --- | --- |
+| `/` | GET | API 根路径 |
+| `/api/health` | GET | 健康检查 |
+| `/api/config` | GET | 查看当前模型、向量库和工作流配置 |
+| `/api/ask` | POST | 知识库问答接口 |
+
+`/api/ask` 请求示例：
+
+```json
+{
+  "question": "什么是 RAG？"
+}
+```
+
+`/api/ask` 响应示例：
+
+```json
+{
+  "answer": "RAG 是 Retrieval-Augmented Generation 的缩写...",
+  "sources": [
+    {
+      "filename": "sample.txt",
+      "chunk_index": 1,
+      "source": "data/sample.txt",
+      "preview": "RAG 是 Retrieval-Augmented Generation..."
+    }
+  ],
+  "workflow": "chain"
+}
+```
+
+推荐启动命令：
+
+```powershell
+uvicorn api:app --reload
+```
+
+启动后可以访问自动接口文档：
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+PowerShell 调用示例：
+
+```powershell
+Invoke-RestMethod `
+  -Uri http://127.0.0.1:8000/api/ask `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"question":"什么是 RAG？"}'
+```
+
+前端调用示例：
+
+```javascript
+const response = await fetch("http://127.0.0.1:8000/api/ask", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    question: "什么是 RAG？",
+  }),
+});
+
+const data = await response.json();
+console.log(data.answer);
+console.log(data.sources);
+```
+
+如果前端页面和 API 服务不在同一个端口，例如前端是 `http://localhost:3000`，后端是 `http://localhost:8000`，需要在 FastAPI 中配置 CORS。
+
 ## 当前已知说明
 
 原计划使用 Chroma 作为向量数据库，但当前 Windows 环境中 `chromadb` 写入阶段卡住，因此已切换为 Qdrant 本地模式。
@@ -341,6 +447,7 @@ Qdrant 当前运行方式为本地文件持久化，不需要 Docker。
 
 - 支持上传文件并重建知识库
 - 支持扫描版 PDF OCR
+- 支持 FastAPI 接口服务
 - 支持 OpenAI / 兼容接口切换
 - 增加测试用例
 - 增加更好的引用来源展示

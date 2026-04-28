@@ -1,7 +1,7 @@
-from src.chains import answer_question
+from src.qa import ask
 
 # cli.py 应该做什么
-# 1. 导入 answer_question
+# 1. 导入 ask
 # 2. 循环接收用户输入
 # 3. 跳过空输入
 # 4. 支持退出命令
@@ -31,7 +31,7 @@ def main():
             print("已退出")
             break
         try:
-            result = answer_question(question)
+            result = ask(question)
         except Exception as exc:
             print(f"发生错误: {exc}")
             continue

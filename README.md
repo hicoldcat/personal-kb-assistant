@@ -264,6 +264,70 @@ cli.py
 | `src/prompts.py`    | 保存问答 Prompt                   |
 | `src/retriever.py`  | 从 Qdrant 检索相关文档            |
 | `src/chains.py`     | 组合检索、Prompt 和 LLM，生成答案 |
+| `src/graph.py`      | 使用 LangGraph 定义显式问答工作流 |
+| `src/qa.py`         | 根据配置选择普通 Chain 或 Graph   |
+
+## LangGraph 工作流
+
+当前项目支持两种问答流程：
+
+| 工作流 | 入口 | 说明 |
+| --- | --- | --- |
+| `chain` | `src/chains.py` | 普通 LangChain 问答链 |
+| `graph` | `src/graph.py` | LangGraph 显式工作流 |
+
+`cli.py` 和 `app.py` 统一调用：
+
+```python
+from src.qa import ask
+```
+
+`src/qa.py` 会根据 `.env` 中的 `QA_WORKFLOW` 选择使用普通 Chain 或 LangGraph。
+
+当前 LangGraph 工作流：
+
+```text
+START
+  ↓
+retrieve
+  ↓
+should_generate
+  ├── no_answer
+  └── generate
+  ↓
+END
+```
+
+配置方式：
+
+```env
+QA_WORKFLOW=chain
+```
+
+可选值：
+
+```text
+chain
+graph
+```
+
+使用普通 Chain：
+
+```env
+QA_WORKFLOW=chain
+```
+
+使用 LangGraph：
+
+```env
+QA_WORKFLOW=graph
+```
+
+依赖：
+
+```powershell
+pip install langgraph
+```
 
 ## 当前已知说明
 
@@ -277,7 +341,6 @@ Qdrant 当前运行方式为本地文件持久化，不需要 Docker。
 
 - 支持上传文件并重建知识库
 - 支持扫描版 PDF OCR
-- 支持 LangGraph 工作流
 - 支持 OpenAI / 兼容接口切换
 - 增加测试用例
 - 增加更好的引用来源展示

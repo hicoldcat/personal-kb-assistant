@@ -729,15 +729,22 @@ src/chains.py
 
 ## 12. 阶段九：加入 LangGraph 工作流
 
+当前状态：已完成第一版 MVP。当前项目支持普通 LangChain Chain 和 LangGraph 显式工作流，并可以通过 `QA_WORKFLOW` 配置在两者之间切换。
+
 ### 目标
 
 从普通 Chain 升级到显式工作流。
 
-### 要实现的文件
+### 已实现文件
 
 ```text
 src/graph.py
+src/qa.py
 ```
+
+`src/graph.py` 负责定义 LangGraph 工作流。
+
+`src/qa.py` 负责提供统一问答入口，根据配置选择普通 Chain 或 LangGraph。
 
 ### 推荐工作流节点
 
@@ -755,12 +762,27 @@ src/graph.py
 返回结果
 ```
 
+第一版建议简化为：
+
+```text
+START
+  ↓
+retrieve
+  ↓
+should_generate
+  ├── no_answer
+  └── generate
+  ↓
+END
+```
+
 ### 状态结构
 
 ```python
 {
     "question": str,
     "documents": list,
+    "context": str,
     "answer": str,
     "sources": list
 }
@@ -773,12 +795,9 @@ START
   ↓
 retrieve
   ↓
-grade_context
-  ↓
-generate_answer
-  ↓
-format_response
-  ↓
+should_generate
+  ├── no_answer → END
+  └── generate_answer → END
 END
 ```
 
@@ -799,9 +818,52 @@ END
 | Conditional Edge | 条件分支 |
 | START / END | 工作流开始和结束 |
 
+### 已新增配置
+
+```env
+QA_WORKFLOW=chain
+```
+
+可选值：
+
+```text
+chain
+graph
+```
+
+默认使用普通 Chain：
+
+```text
+QA_WORKFLOW=chain
+```
+
+切换 LangGraph：
+
+```text
+QA_WORKFLOW=graph
+```
+
+### 已新增依赖
+
+```powershell
+pip install langgraph
+```
+
+`langgraph` 已加入 `requirements.txt`。
+
+### 已完成改动范围
+
+1. 创建 `src/graph.py`，实现 `answer_question_with_graph(question: str)`。
+2. 创建 `src/qa.py`，实现统一入口 `ask(question: str)`。
+3. 在 `config.py` 中新增 `qa_workflow` 配置。
+4. 在 `.env.example` 和 `.env` 中新增 `QA_WORKFLOW`。
+5. 修改 `cli.py`，从 `src.qa` 导入 `ask`。
+6. 修改 `app.py`，从 `src.qa` 导入 `ask`。
+7. 在 Streamlit 侧边栏显示当前问答工作流。
+
 ### 验收标准
 
-`cli.py` 可以选择使用普通 Chain 或 LangGraph 工作流。
+`cli.py` 和 `app.py` 可以通过 `QA_WORKFLOW` 配置选择普通 Chain 或 LangGraph 工作流。
 
 ---
 

@@ -1,13 +1,13 @@
 import streamlit as st
 
 from config import settings
-from src.chains import answer_question
+from src.qa import ask
 
 # 职责：
 # 展示网页界面
 # 读取当前配置
 # 接收用户问题
-# 调用 answer_question()
+# 调用 ask()
 # 展示答案和来源
 
 # app.py 第一版功能
@@ -29,6 +29,7 @@ def render_sidebar() -> None:
     st.sidebar.write(f"Qdrant 路径: {settings.qdrant_path}")
     st.sidebar.write(f"Collection: {settings.qdrant_collection}")
     st.sidebar.write(f"知识库目录: {settings.data_dir}")
+    st.sidebar.write(f"问答工作流: {settings.qa_workflow}")
     st.sidebar.info("新增或修改文档后，请先运行：python ingest.py")
 
 
@@ -75,7 +76,7 @@ def main() -> None:
             return
         with st.spinner("正在检索知识库并生成答案..."):
             try:
-                result = answer_question(question.strip())
+                result = ask(question.strip())
             except Exception as exc:
                 st.error(f"发生错误: {exc}")
                 return

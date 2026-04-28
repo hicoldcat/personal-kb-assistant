@@ -39,6 +39,7 @@ class Settings:
     chunk_size: int = int(os.getenv("CHUNK_SIZE", "800"))
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "120"))
     retriever_k: int = int(os.getenv("RETRIEVER_K", "4"))
+    qa_workflow: str = os.getenv("QA_WORKFLOW", "chain")
 
 
 settings = Settings()
@@ -53,3 +54,4 @@ if __name__ == "__main__":
     print("向量库类型:", settings.vectorstore_provider)
     print("Qdrant 路径:", settings.qdrant_path)
     print("Qdrant Collection:", settings.qdrant_collection)
+    print("问答工作流:", settings.qa_workflow)
